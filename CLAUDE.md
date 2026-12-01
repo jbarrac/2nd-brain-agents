@@ -65,6 +65,18 @@ página de la semana anterior). Así que: cierre a petición → `week close` y
 acto seguido `week open`, informando de los dos. El cron sigue cerrando sin
 abrir, que es lo que protege la Página Fija de un reset sin supervisión.
 
+**Recordatorio del ritual (1-dic-2026).** Tarea programada local de la app de
+escritorio (`recordatorio-cierre-semanal-2nd-brain`, lunes 08:00). **Solo
+avisa, no ejecuta nada**: lo decidió Javi. Le pide terminar de marcar el
+domingo, rellenar Coaching con Date = domingo y mirar Instagram, y después
+pedir el cierre. Motivo: el cron de GitHub cierra hacia las 16:00 UTC y se
+adelanta a lo que Javi completa el lunes. En W48 cerró antes de que marcara el
+domingo (5 checks, 1 entrenamiento y el Cierre Semanal) y hubo que corregir a
+mano `checks_semanal` (61,3 → 67,7) y `entrenamiento_dias` (3 → 4). **Esa
+corrección solo es posible antes de `week open`**: después, la Página Fija se
+ha reseteado y las marcas ya no están. Si `week status` muestra más checks que
+los que registró el cierre, compáralo con el archivo antes de abrir.
+
 **El denominador de `checks_semanal` cambia con la Plantilla.** Cada check que
 se añade a los 7 días suma 7: 85 → 92 (Comida Sana, 5-oct-2026) → 99 («Comida
 Sana, sin Fritos» y «Sin Alcohol» como dos checks, 23-nov-2026, efectivo desde
