@@ -62,20 +62,31 @@ humana, y por eso el cron nunca abre semana.
 y sin abrir le deja sin página donde trabajar, y pasó varias semanas seguidas
 (W42, W43, W44 se quedaron sin abrir y él siguió marcando checks sobre la
 página de la semana anterior). Así que: cierre a petición → `week close` y
-acto seguido `week open`, informando de los dos. El cron sigue cerrando sin
-abrir, que es lo que protege la Página Fija de un reset sin supervisión.
+acto seguido `week open`, informando de los dos. El cron de GitHub sigue
+cerrando sin abrir; la apertura automática la hace la tarea del lunes 09:30
+(abajo), que tiene su propia salvaguarda.
 
-**Recordatorio del ritual (1-dic-2026).** Tarea programada local de la app de
-escritorio (`recordatorio-cierre-semanal-2nd-brain`, lunes 08:00). **Solo
-avisa, no ejecuta nada**: lo decidió Javi. Le pide terminar de marcar el
-domingo, rellenar Coaching con Date = domingo y mirar Instagram, y después
-pedir el cierre. Motivo: el cron de GitHub cierra hacia las 16:00 UTC y se
-adelanta a lo que Javi completa el lunes. En W48 cerró antes de que marcara el
-domingo (5 checks, 1 entrenamiento y el Cierre Semanal) y hubo que corregir a
-mano `checks_semanal` (61,3 → 67,7) y `entrenamiento_dias` (3 → 4). **Esa
-corrección solo es posible antes de `week open`**: después, la Página Fija se
-ha reseteado y las marcas ya no están. Si `week status` muestra más checks que
-los que registró el cierre, compáralo con el archivo antes de abrir.
+**Automatización del ritual del lunes (1-dic-2026).** Dos tareas programadas
+de la app de escritorio, en el Mac de Javi (solo corren con la app abierta):
+
+- **08:00 — `recordatorio-cierre-semanal-2nd-brain`**: solo avisa, no ejecuta
+  nada. Pide terminar de marcar el domingo y rellenar Coaching (Date = domingo)
+  **antes de las 09:30**, y tener a mano las horas de Instagram.
+- **09:30 — «Ritual semanal 2nd Brain (lunes)»**: cierre, `week retry` del
+  Coaching y apertura, con aprobación automática. No crea la lectura de
+  Instagram (la pide en el informe), no escribe Coaching y no toca estados. Se
+  para sin abrir si la Página Fija tiene más checks que los registrados en el
+  cierre. Se creó desde otra parte de la app y **no está en
+  `~/.claude/scheduled-tasks/`**: para revisarla o pausarla, desde la app.
+
+**Por qué ese orden:** la apertura resetea la Página Fija, así que lo que no
+esté marcado a las 09:30 se pierde. La comprobación de checks de la tarea no lo
+evita, porque compara contra su propio cierre de un minuto antes. En W48 el
+cron cerró antes de que Javi marcara el domingo (5 checks, 1 entrenamiento y el
+Cierre Semanal) y hubo que corregir a mano `checks_semanal` (61,3 → 67,7) y
+`entrenamiento_dias` (3 → 4); se pudo solo porque la semana aún no se había
+abierto. Los crones de GitHub siguen activos como red: cuando llegan (~16:00
+UTC) encuentran la semana cerrada y el Foco puesto, y no hacen nada.
 
 **El denominador de `checks_semanal` cambia con la Plantilla.** Cada check que
 se añade a los 7 días suma 7: 85 → 92 (Comida Sana, 5-oct-2026) → 99 («Comida
