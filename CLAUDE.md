@@ -46,7 +46,7 @@ los que solo miran, y el destructivo es siempre manual.
 |---|---|---|
 | `week status` | ❌ | Foto de la semana + preflight: qué lecturas entrarían, si ya está archivada, si falta la retro |
 | `week fix` | ❌ | Checklist de huecos con enlace a Notion. **No rellena datos**: inventarlos rompería la serie |
-| `week close` | ✅ | Archiva la Página Fija → registra lecturas → repinta el dashboard. Idempotente |
+| `week close` | ✅ | Archiva la Página Fija → registra lecturas → repinta el dashboard. Idempotente. **Solo en lunes**: otro día se niega (archivaría la página con el nombre de la semana en curso) |
 | `week retry` | ✅ | Recupera las lecturas de la semana **ya cerrada** cuyo dato llegó tarde (Coaching rellenado después del cierre). Solo fuentes fechadas e inmutables; repinta solo las tarjetas |
 | `week brief` | ✅ | «Foco de la semana»: propuesta de 3 objetivos (una casilla y una línea cada uno, enlazada a su tarea) al principio de la Página Fija. No cambia el estado de las tareas. `--dry-run` (solo selección, sin modelo), `--con-modelo` (preview completo), `--force` |
 | `week open` | ⚠️ | Reset + renombrado desde la Plantilla. **Único destructivo.** Se niega si la semana anterior no está archivada (`--force` lo salta) |
@@ -66,27 +66,9 @@ acto seguido `week open`, informando de los dos. El cron de GitHub sigue
 cerrando sin abrir; la apertura automática la hace la tarea del lunes 09:30
 (abajo), que tiene su propia salvaguarda.
 
-**Automatización del ritual del lunes (1-dic-2026).** Dos tareas programadas
-de la app de escritorio, en el Mac de Javi (solo corren con la app abierta):
-
-- **08:00 — `recordatorio-cierre-semanal-2nd-brain`**: solo avisa, no ejecuta
-  nada. Pide terminar de marcar el domingo y rellenar Coaching (Date = domingo)
-  **antes de las 09:30**, y tener a mano las horas de Instagram.
-- **09:30 — «Ritual semanal 2nd Brain (lunes)»**: cierre, `week retry` del
-  Coaching y apertura, con aprobación automática. No crea la lectura de
-  Instagram (la pide en el informe), no escribe Coaching y no toca estados. Se
-  para sin abrir si la Página Fija tiene más checks que los registrados en el
-  cierre. Se creó desde otra parte de la app y **no está en
-  `~/.claude/scheduled-tasks/`**: para revisarla o pausarla, desde la app.
-
-**Por qué ese orden:** la apertura resetea la Página Fija, así que lo que no
-esté marcado a las 09:30 se pierde. La comprobación de checks de la tarea no lo
-evita, porque compara contra su propio cierre de un minuto antes. En W48 el
-cron cerró antes de que Javi marcara el domingo (5 checks, 1 entrenamiento y el
-Cierre Semanal) y hubo que corregir a mano `checks_semanal` (61,3 → 67,7) y
-`entrenamiento_dias` (3 → 4); se pudo solo porque la semana aún no se había
-abierto. Los crones de GitHub siguen activos como red: cuando llegan (~16:00
-UTC) encuentran la semana cerrada y el Foco puesto, y no hacen nada.
+**Automatización del ritual del lunes (1-dic-2026):** una tarea programada lo
+ejecuta cada lunes siguiendo la sección **«Ritual del lunes»** (más abajo), que
+es la fuente de verdad. Ver allí el reparto entre tareas y por qué el orden.
 
 **El denominador de `checks_semanal` cambia con la Plantilla.** Cada check que
 se añade a los 7 días suma 7: 85 → 92 (Comida Sana, 5-oct-2026) → 99 («Comida
@@ -148,6 +130,84 @@ durante semanas (2026-10-21).
 **La retro semanal (Coaching Assessment [DB]) no se automatiza.** `week status`
 avisa si falta la entrada de la semana, pero no la redacta: una reflexión
 escrita por una máquina no es una reflexión.
+
+## Ritual del lunes (cierre, apertura y resumen)
+
+**Esta sección es la fuente de verdad del ritual.** La tarea programada de las
+09:30 no lleva los pasos en su prompt: solo dice que se siga esta sección. Así,
+cualquier cambio se hace aquí, con historial, y la tarea lo recoge sola. Vale
+igual para una sesión en la que Javi pida «cerramos y abrimos».
+
+**Quién hace qué cada lunes.** Dos tareas programadas de la app de escritorio,
+en el Mac de Javi (solo corren con la app abierta; si está cerrada, al abrirla):
+- **08:00 — recordatorio, solo avisa.** Pide terminar de marcar el domingo,
+  rellenar Coaching (Date = domingo) y tener a mano las horas de Instagram,
+  **antes de las 09:30**.
+- **09:30 — «Ritual semanal 2nd Brain (lunes)».** Ejecuta los pasos de abajo con
+  aprobación automática y avisa al móvil al terminar.
+- Los crones de GitHub siguen como red: llegan hacia las 16:00 UTC, encuentran
+  la semana cerrada y el Foco puesto, y no hacen nada.
+
+**Por qué el recordatorio va antes:** la apertura resetea la Página Fija, así
+que lo que no esté marcado a las 09:30 se pierde. La comprobación del paso 3 no
+lo detecta si el cierre lo acaba de hacer la misma ejecución, porque compara
+contra ese cierre. En W48 el cron cerró antes de que Javi marcara el domingo y
+hubo que corregir dos lecturas a mano; se pudo solo porque la semana aún no se
+había abierto.
+
+Todo se lanza con `gh workflow run linter.yml --repo jbarrac/2nd-brain-agents
+-f modo=<modo>` y se lee con `gh run view <id> --log`.
+
+1. **Cierre** — solo en lunes (`week close` se niega otro día). Si el cron ya
+   cerró hoy, no repetir. Si no: `week-status` y, si no hay nada raro,
+   `week-close`.
+2. **Coaching** — fila de Coaching Assessment [DB] con Date = domingo de la
+   semana cerrada:
+   - existe y el cierre la omitió → `week-retry`;
+   - existe sin Date y su título es de esa semana → poner Date = domingo y
+     `week-retry`;
+   - no existe → no inventarla; queda pendiente. Si Javi la rellena más tarde,
+     `week-retry` cuando lo pida (funciona cualquier día).
+3. **Antes de abrir** — `week-status`. Si la Página Fija tiene más checks que
+   los que registró el cierre, **parar sin abrir** y comparar con el archivo de
+   la semana: si son marcas tardías de la semana cerrada (típicamente el
+   domingo), corregir `checks_semanal` y `entrenamiento_dias` en KPI Readings
+   con una nota del motivo; si son de la semana nueva, avisar a Javi.
+4. **Apertura** — `week-open` (se niega sin archivo; regenera el Foco).
+   Verificar con `week-status`: página = semana nueva, personal 0/N.
+5. **Instagram** — nunca inventarlo: pedir las horas a Javi. Con ellas, crear
+   la lectura en KPI Readings (data source `579c1189-60a1-4b0a-8940-88e1fac3882f`):
+   - `Registro`: `Horas de Instagram Semana - WXX-AAAA` (la semana cerrada)
+   - `Fecha`: **el domingo** de esa semana (convención histórica de este KPI;
+     los demás usan el lunes)
+   - `Valor`: horas en decimal con 2 decimales (2 h 30 min → 2.5; 1 h 50 min → 1.83)
+   - `KPI`: relación a `3af9982c113c8154809cff4c6b72da4f`
+6. **Resumen semanal** — en cuanto Instagram esté registrado (ver abajo). Si
+   Javi no da las horas, sale igual con «Instagram: pendiente».
+
+**Nunca:** escribir la autoevaluación de Coaching, cambiar el estado de tareas,
+inventar datos.
+
+### Resumen semanal
+
+Lo genera la sesión de Claude, en privado. **Nunca desde GitHub Actions** (sus
+logs son públicos) **ni dentro del repo.** Se entrega en el informe final; no
+se guarda en Notion salvo que Javi lo pida.
+
+- **Fuente:** el dashboard repintado tras el cierre
+  (`35f9982c-113c-8125-afeb-c842bef78dae`), y KPI Readings para comparar con las
+  semanas anteriores.
+- **Formato:** prosa breve que se pueda leer o escuchar. Sin tablas, símbolos
+  ni emojis; números escritos como se dicen; frases cortas; unas 150 palabras.
+- **Contenido, en este orden:**
+  1. Una frase de veredicto de la semana.
+  2. Cada KPI con su valor, frente a la semana anterior y frente al objetivo
+     cuando el dashboard lo muestre: gratitud, checks (avisando si cambió el
+     denominador), entrenamientos, Instagram, tareas de prioridad alta, y
+     Coaching resumido en media y dimensión más baja.
+  3. La tendencia de cuatro semanas, solo donde haya un cambio claro.
+  4. El Foco de la semana nueva, en tres líneas.
+  5. Lo que falta.
 
 ## Workflows (presupuesto Internal: máx 3 — al límite)
 - `scheduler.yml` — «🎯 Foco de la Semana» (`brain.py week brief`). Cron lunes

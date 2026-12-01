@@ -271,12 +271,27 @@ def _correr(modulo, *flags):
 
 
 def week_close():
+    # Solo en lunes. Fuera de lunes, kpis.semana_referencia() apunta a la semana
+    # EN CURSO: el cierre no registraría ninguna lectura (todas son de solo
+    # lunes) y archivar_semana() guardaría la Página Fija —que todavía es la
+    # semana anterior— con el nombre de la semana en curso. Ese nombre ya
+    # ocupado impediría después archivar la semana de verdad, porque
+    # existe_archivo() lo encontraría. Hasta dic-2026 no pasaba porque solo se
+    # cerraba a mano y en lunes; con una tarea programada que puede correr un
+    # martes (app cerrada el lunes), deja de ser teórico. El cron de GitHub
+    # cierra cada lunes: es la red si el cierre a mano no se hizo.
+    if date.today().weekday() != 0:
+        print("🛑 `week close` solo funciona en lunes. Hoy cerraría la semana en curso "
+              "en vez de la pasada y archivaría la Página Fija con el nombre equivocado.")
+        print("   El cron de GitHub cierra cada lunes; si ni eso corrió, es un cierre "
+              "a mano: no lo fuerces.")
+        return 1
     d = diagnostico()
     if d["huecos"]:
         print(f"⚠️  Cerrando con {len(d['huecos'])} hueco(s) sin resolver "
               f"(`week fix` los lista). El cierre continúa: registra lo que hay.\n")
-    # El archivo va PRIMERO y siempre (aunque no sea lunes): es la red de
-    # seguridad antes de tocar nada. `archivar_semana` no duplica.
+    # El archivo va PRIMERO: es la red de seguridad antes de tocar nada.
+    # `archivar_semana` no duplica.
     print("🗄️  Archivando la semana bajo # Histórico …")
     kpis.archivar_semana(d["lunes"])
     print()
