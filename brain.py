@@ -366,7 +366,27 @@ def week_brief(dry_run=False, con_modelo=False, force=False):
     return brief.generar(dry_run=dry_run, con_modelo=con_modelo, force=force)
 
 
+def _titulo_pagina_fija():
+    """Título de la Página Fija, p. ej. «Planificación Semanal (Current Week 7DIC ·
+    W50-2026)». Lo pone el propio reset, así que dice qué semana tiene abierta
+    la página. Más fiable que el heading interno, que Javi a veces edita."""
+    r = kpis.requests.get(f"https://api.notion.com/v1/pages/{kpis.PLANNING_PAGE_ID}",
+                          headers=kpis.NOTION_HEADERS)
+    r.raise_for_status()
+    return "".join(t.get("plain_text", "") for t in r.json()["properties"]["title"]["title"])
+
+
 def week_open(force=False):
+    # Idempotente: si la página ya es de la semana en curso, no se resetea otra
+    # vez. Sin esto, un segundo `week open` el mismo día (la tarea programada
+    # disparándose tarde después de una apertura a mano, o al revés) pasaba la
+    # comprobación del archivo —el de la semana anterior sigue existiendo— y
+    # borraba todo lo marcado desde la primera apertura.
+    semana_actual = kpis._semana_iso(kpis._lunes_actual())
+    if not force and semana_actual in _titulo_pagina_fija():
+        print(f"⏭️  La Página Fija ya es de {semana_actual}: la semana ya está abierta. No se resetea.")
+        print("   Volver a abrirla borraría lo marcado desde la apertura. Solo con --force.")
+        return 0
     lunes_cerrado = _lunes_anterior()
     nombre = kpis._titulo_archivo(lunes_cerrado)
     if not kpis.existe_archivo(nombre) and not force:

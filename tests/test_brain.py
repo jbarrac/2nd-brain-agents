@@ -60,5 +60,26 @@ check("un lunes cierra (exit 0)", rc == 0)
 check("un lunes archiva primero y luego repinta",
       [c[0] for c in llamadas] == ["archivar", "dash"])
 
+print("\nweek open")
+
+semana = brain.kpis._semana_iso(brain.kpis._lunes_actual())
+abiertas = []
+brain._correr = lambda modulo, *flags: abiertas.append(flags)
+brain.brief.generar = lambda **_: 0
+brain.kpis.existe_archivo = lambda nombre: True
+
+brain._titulo_pagina_fija = lambda: f"Planificación Semanal (Current Week X · {semana})"
+rc = brain.week_open()
+check("si la página ya es de la semana en curso, no resetea (idempotente)", rc == 0 and abiertas == [])
+
+brain._titulo_pagina_fija = lambda: "Planificación Semanal (Current Week X · W01-1999)"
+rc = brain.week_open()
+check("si la página es de otra semana, resetea", rc == 0 and abiertas == [("--reset-semana",)])
+
+abiertas.clear()
+brain._titulo_pagina_fija = lambda: f"Planificación Semanal (Current Week X · {semana})"
+brain.week_open(force=True)
+check("--force resetea aunque ya esté abierta", abiertas == [("--reset-semana",)])
+
 print("\n" + ("❌ FALLOS: " + ", ".join(fallos) if fallos else "✅ Todo correcto"))
 sys.exit(1 if fallos else 0)

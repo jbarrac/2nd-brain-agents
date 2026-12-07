@@ -49,7 +49,7 @@ los que solo miran, y el destructivo es siempre manual.
 | `week close` | ✅ | Archiva la Página Fija → registra lecturas → repinta el dashboard. Idempotente. **Solo en lunes**: otro día se niega (archivaría la página con el nombre de la semana en curso) |
 | `week retry` | ✅ | Recupera las lecturas de la semana **ya cerrada** cuyo dato llegó tarde (Coaching rellenado después del cierre). Solo fuentes fechadas e inmutables; repinta solo las tarjetas |
 | `week brief` | ✅ | «Foco de la semana»: propuesta de 3 objetivos (una casilla y una línea cada uno, enlazada a su tarea) al principio de la Página Fija. No cambia el estado de las tareas. `--dry-run` (solo selección, sin modelo), `--con-modelo` (preview completo), `--force` |
-| `week open` | ⚠️ | Reset + renombrado desde la Plantilla. **Único destructivo.** Se niega si la semana anterior no está archivada (`--force` lo salta) |
+| `week open` | ⚠️ | Reset + renombrado desde la Plantilla. **Único destructivo.** Se niega si la semana anterior no está archivada. **Idempotente:** si la página ya es de la semana en curso, no resetea otra vez (protege de una segunda apertura el mismo día, p. ej. la tarea programada llegando tarde). `--force` salta las dos comprobaciones |
 | `dash status` | ❌ | Lo que pintarían linter y kpis, sin tocar Notion |
 | `dash update` | ✅ | Repinta «Salud del Sistema» + «KPIs Personales». No archiva (`kpis.py --no-archivo`) |
 
