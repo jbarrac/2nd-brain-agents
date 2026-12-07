@@ -1125,9 +1125,11 @@ def main():
     # sobre la Página Fija ya reseteada (semana en blanco) y pisaría el
     # detalle bueno del dashboard con datos de la semana equivocada — aunque
     # sync ya haya evitado duplicar la LECTURA, el RENDER seguía siendo ciego
-    # a eso. Las tarjetas (leen la serie histórica, no la página en vivo) no
-    # tienen este problema, pero se saltan igualmente por simplicidad: nada
-    # cambió desde la última escritura buena.
+    # a eso. Las tarjetas leen la serie histórica, no la página en vivo, así
+    # que no tienen este problema y SÍ se repintan: hasta dic-2026 se saltaban
+    # «por simplicidad, nada cambió desde la última escritura buena», pero eso
+    # es falso para los KPIs manuales — Instagram entra siempre DESPUÉS del
+    # cierre, y su tarjeta se quedaba una semana atrasada.
     claves_semanales = {CLAVE_GRATITUD, *CLAVES_PLANTILLA,
                         *(clave for clave, _ in CLAVES_COACHING)}
     nuevas_esta_vez = {clave for clave, _ in sync["creadas"]}
@@ -1137,8 +1139,11 @@ def main():
 
     if cierre_repetido:
         print("\n⏭️  El cierre de esta semana ya se había hecho — no se repinta el "
-              "dashboard (evita pisar el detalle bueno con una lectura tardía "
-              "sobre la Página Fija ya reseteada).")
+              "detalle (evita pisarlo con una lectura tardía sobre la Página Fija "
+              "ya reseteada).")
+        print("📊 Repintando solo las tarjetas (leen la serie: recogen lo manual, p. ej. Instagram)…")
+        write_tarjetas(construir_tarjetas(series_por_kpi()))
+        print(f"🔗 https://app.notion.com/p/{DASHBOARD_PAGE_ID}")
     else:
         print("\n📊 Escribiendo en el dashboard…")
         series = series_por_kpi()            # una sola pasada, compartida por tarjetas y detalle

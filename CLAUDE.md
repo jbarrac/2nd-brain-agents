@@ -182,6 +182,10 @@ Todo se lanza con `gh workflow run linter.yml --repo jbarrac/2nd-brain-agents
      los demás usan el lunes)
    - `Valor`: horas en decimal con 2 decimales (2 h 30 min → 2.5; 1 h 50 min → 1.83)
    - `KPI`: relación a `3af9982c113c8154809cff4c6b72da4f`
+
+   Después, `dash-update` para que la tarjeta de Instagram lo recoja. El
+   cierre repintó el dashboard antes de que llegaran las horas, y ahora el
+   guard de cierre repetido repinta solo las tarjetas, sin tocar el detalle.
 6. **Resumen semanal** — en cuanto Instagram esté registrado (ver abajo). Si
    Javi no da las horas, sale igual con «Instagram: pendiente».
 
@@ -197,8 +201,10 @@ se guarda en Notion salvo que Javi lo pida.
 - **Fuente:** el dashboard repintado tras el cierre
   (`35f9982c-113c-8125-afeb-c842bef78dae`), y KPI Readings para comparar con las
   semanas anteriores.
-- **Formato:** prosa breve que se pueda leer o escuchar. Sin tablas, símbolos
-  ni emojis; números escritos como se dicen; frases cortas; unas 150 palabras.
+- **Formato:** pensado para escucharse con el modo lectura (lectura en voz
+  alta) de la app, en la misma conversación donde se hace el ritual. Prosa
+  breve; sin tablas, símbolos, emojis ni enlaces; números escritos como se
+  dicen; frases cortas; unas 150 palabras.
 - **Contenido, en este orden:**
   1. Una frase de veredicto de la semana.
   2. Cada KPI con su valor, frente a la semana anterior y frente al objetivo
